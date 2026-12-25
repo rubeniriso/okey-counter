@@ -87,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: text.displayLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               Text(
-                'Contador de turnos y puntos',
+                'Contador de puntos',
                 textAlign: TextAlign.center,
                 style: text.titleMedium,
               ),

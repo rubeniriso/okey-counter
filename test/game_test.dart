@@ -21,28 +21,12 @@ void main() {
     expect(game.ranking, [3, 0, 1, 2]);
   });
 
-  test('el turno avanza desde quien empieza, da la vuelta y se deshace', () {
-    final game = newGame()
-      ..chooseStarter(2)
-      ..startRound();
-    final seen = <int>[];
-    for (var i = 0; i < 5; i++) {
-      seen.add(game.currentPlayer);
-      game.nextTurn();
-    }
-    expect(seen, [2, 3, 0, 1, 2]);
-    game.undoTurn();
-    expect(game.currentPlayer, 2);
-  });
-
   test('la ronda siguiente la empieza el jugador de al lado', () {
     final game = newGame()
       ..chooseStarter(3)
       ..startRound()
-      ..nextTurn()
       ..endRound([1, 2, 3, 0]);
     expect(game.starter, 0);
-    expect(game.currentPlayer, 0);
   });
 
   test('empate, correcciones y puntuaciones incompletas', () {
@@ -68,12 +52,16 @@ void main() {
     final game = newGame()
       ..startRound()
       ..endRound([20, 30, 40, 0])
-      ..startRound()
-      ..nextTurn();
+      ..startRound();
     final copy = Game.fromJson(
       jsonDecode(jsonEncode(game.toJson())) as Map<String, dynamic>,
     );
     expect(copy.toJson(), game.toJson());
-    expect(copy.currentPlayer, 2);
+    expect(copy.starter, 1);
+  });
+
+  test('abre una partida guardada con la versión 1.0.0', () {
+    final json = (newGame()..startRound()).toJson()..['turnsPlayed'] = 3;
+    expect(Game.fromJson(json).phase, Phase.playing);
   });
 }

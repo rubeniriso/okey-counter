@@ -16,9 +16,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    String current() =>
-        tester.widget<Text>(find.byKey(const ValueKey('current'))).data!;
-
     await tester.pumpWidget(const OkeyApp());
     await tester.pumpAndSettle();
     await tap('Nueva partida');
@@ -29,26 +26,28 @@ void main() {
     await tap('Crear partida');
     await tap('Manolo');
     await tap('Empezar ronda 1');
-    expect(current(), 'Manolo');
-    await tap('Siguiente turno');
-    expect(current(), 'Rubén');
-    await tap('Siguiente turno');
-    expect(current(), 'Sena');
-    await tap('Deshacer');
-    expect(current(), 'Rubén');
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('starter'))).data,
+      'Manolo',
+    );
+    expect(find.text('Siguiente turno'), findsNothing);
 
     for (var round = 1; round <= 2; round++) {
       if (round == 2) await tap('Empezar ronda 2');
       await tap('Acabar ronda');
-      await tap('Guardar puntos');
-      expect(find.text('Escribe los puntos'), findsNWidgets(4));
       for (var i = 0; i < 3; i++) {
         await tester.enterText(
           find.byKey(ValueKey('score$i')),
           '${[20, 30, 40][i]}',
         );
       }
-      await tester.tap(find.byKey(const ValueKey('zero3')));
+      // Rubén se deja vacío: cuenta como 0.
+      if (round == 1) {
+        await tester.enterText(find.byKey(const ValueKey('score3')), '-');
+        await tap('Guardar puntos');
+        expect(find.text('Escribe un número'), findsOneWidget);
+        await tester.enterText(find.byKey(const ValueKey('score3')), '');
+      }
       await tap('Guardar puntos');
     }
 

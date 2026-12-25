@@ -131,27 +131,18 @@ class _GameScreenState extends State<GameScreen> {
 
   List<Widget> _playing() {
     final text = Theme.of(context).textTheme;
-    final current = game.players[game.currentPlayer];
     return [
-      Semantics(
-        liveRegion: true,
-        child: Column(
-          children: [
-            Text('Le toca a', style: text.titleMedium),
-            Text(
-              current.name,
-              key: const ValueKey('current'),
-              textAlign: TextAlign.center,
-              style: text.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            Text(
-              game.turnsPlayed == 0
-                  ? 'Empieza con una pieza más'
-                  : 'Después, ${game.players[game.nextPlayer].name}',
-              style: text.bodyLarge,
-            ),
-          ],
-        ),
+      Text('Empieza', textAlign: TextAlign.center, style: text.titleMedium),
+      Text(
+        game.players[game.starter].name,
+        key: const ValueKey('starter'),
+        textAlign: TextAlign.center,
+        style: text.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+      ),
+      Text(
+        'Con una pieza más',
+        textAlign: TextAlign.center,
+        style: text.bodyLarge,
       ),
       const SizedBox(height: 16),
       TableView(game: game),
@@ -218,31 +209,7 @@ class _GameScreenState extends State<GameScreen> {
       ],
     ],
     Phase.playing => [
-      FilledButton(
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(80)),
-        onPressed: () => _update(game.nextTurn),
-        child: const Text('Siguiente turno'),
-      ),
-      const SizedBox(height: 8),
-      Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: game.turnsPlayed == 0
-                  ? null
-                  : () => _update(game.undoTurn),
-              child: const Text('Deshacer'),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: OutlinedButton(
-              onPressed: _endRound,
-              child: const Text('Acabar ronda'),
-            ),
-          ),
-        ],
-      ),
+      FilledButton(onPressed: _endRound, child: const Text('Acabar ronda')),
     ],
     Phase.finished => [
       FilledButton(

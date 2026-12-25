@@ -47,7 +47,7 @@ class TableView extends StatelessWidget {
                   ),
                   child: _Seat(
                     player: game.players[i],
-                    active: game.currentPlayer == i,
+                    active: game.starter == i,
                   ),
                 ),
             ],

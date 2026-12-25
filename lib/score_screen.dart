@@ -35,9 +35,12 @@ class _ScoreScreenState extends State<ScoreScreen> {
     super.dispose();
   }
 
+  /// Vacío cuenta como 0; null si no es un número (por ejemplo, «-»).
+  int? _points(String text) => text.isEmpty ? 0 : int.tryParse(text);
+
   void _save() {
     if (!_form.currentState!.validate()) return;
-    Navigator.of(context).pop([for (final c in _fields) int.parse(c.text)]);
+    Navigator.of(context).pop([for (final c in _fields) _points(c.text)!]);
   }
 
   @override
@@ -56,8 +59,7 @@ class _ScoreScreenState extends State<ScoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Pulsa «Ha terminado» en quien cerró la ronda '
-                        'para ponerle 0.',
+                        'Quien se quede sin puntos escritos cuenta como 0.',
                       ),
                       const SizedBox(height: 16),
                       for (var i = 0; i < widget.players.length; i++) _row(i),
@@ -81,46 +83,26 @@ class _ScoreScreenState extends State<ScoreScreen> {
 
   Widget _row(int i) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: TextFormField(
-            key: ValueKey('score$i'),
-            controller: _fields[i],
-            keyboardType: const TextInputType.numberWithOptions(signed: true),
-            inputFormatters: [
-              TextInputFormatter.withFunction(
-                (before, after) => RegExp(r'^-?\d{0,5}$').hasMatch(after.text)
-                    ? after
-                    : before,
-              ),
-            ],
-            textInputAction: i == widget.players.length - 1
-                ? TextInputAction.done
-                : TextInputAction.next,
-            validator: (value) =>
-                int.tryParse(value ?? '') == null ? 'Escribe los puntos' : null,
-            decoration: InputDecoration(
-              labelText: widget.players[i].name,
-              border: const OutlineInputBorder(),
-              prefixIcon: Icon(
-                Icons.circle,
-                color: Color(widget.players[i].color),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: TextButton(
-            key: ValueKey('zero$i'),
-            onPressed: () => _fields[i].text = '0',
-            child: const Text('Ha terminado'),
-          ),
+    child: TextFormField(
+      key: ValueKey('score$i'),
+      controller: _fields[i],
+      keyboardType: const TextInputType.numberWithOptions(signed: true),
+      inputFormatters: [
+        TextInputFormatter.withFunction(
+          (before, after) =>
+              RegExp(r'^-?\d{0,5}$').hasMatch(after.text) ? after : before,
         ),
       ],
+      textInputAction: i == widget.players.length - 1
+          ? TextInputAction.done
+          : TextInputAction.next,
+      validator: (value) =>
+          _points(value ?? '') == null ? 'Escribe un número' : null,
+      decoration: InputDecoration(
+        labelText: widget.players[i].name,
+        border: const OutlineInputBorder(),
+        prefixIcon: Icon(Icons.circle, color: Color(widget.players[i].color)),
+      ),
     ),
   );
 }

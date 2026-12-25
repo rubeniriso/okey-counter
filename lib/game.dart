@@ -43,12 +43,7 @@ class Game {
   Phase phase = Phase.choosingStarter;
   int starter = 0;
 
-  /// Turnos ya jugados en la ronda actual.
-  int turnsPlayed = 0;
-
   int get roundNumber => rounds.length + 1;
-  int get currentPlayer => (starter + turnsPlayed) % players.length;
-  int get nextPlayer => (currentPlayer + 1) % players.length;
 
   void chooseStarter(int player) {
     if (phase != Phase.choosingStarter) return;
@@ -57,16 +52,7 @@ class Game {
 
   void startRound() {
     if (phase != Phase.choosingStarter) return;
-    turnsPlayed = 0;
     phase = Phase.playing;
-  }
-
-  void nextTurn() {
-    if (phase == Phase.playing) turnsPlayed++;
-  }
-
-  void undoTurn() {
-    if (phase == Phase.playing && turnsPlayed > 0) turnsPlayed--;
   }
 
   /// Guarda los puntos y propone como siguiente salida al jugador de al lado.
@@ -75,7 +61,6 @@ class Game {
     _checkScores(scores);
     rounds.add(Round(starter: starter, scores: List.of(scores)));
     starter = (starter + 1) % players.length;
-    turnsPlayed = 0;
     phase = Phase.choosingStarter;
   }
 
@@ -129,7 +114,6 @@ class Game {
     'rounds': [for (final r in rounds) r.toJson()],
     'phase': phase.name,
     'starter': starter,
-    'turnsPlayed': turnsPlayed,
   };
 
   factory Game.fromJson(Map<String, dynamic> json) {
@@ -143,7 +127,6 @@ class Game {
     ]);
     game.phase = Phase.values.byName(json['phase'] as String);
     game.starter = json['starter'] as int;
-    game.turnsPlayed = json['turnsPlayed'] as int;
     return game;
   }
 }
